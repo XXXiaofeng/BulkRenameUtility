@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ElMessageBox } from "element-plus"
+import { useI18n } from "vue-i18n"
+const { t } = useI18n()
 
 // 创建响应式变量来控制当前的模式
 const mode = ref("simple") // 默认为简易模式
@@ -51,50 +53,56 @@ const checkIsMobile = () => {
   )
   return Boolean(flag)
 }
-
-// 当Github图标被点击时，打开Github链接
-const onGithubClick = () => {
-  globalThis.open("https://github.com/JasonGrass/rename", "_self", "noreferrer")
-}
 </script>
 
 <template>
   <!-- 如果不是移动设备，则渲染以下内容 -->
-  <div class="app" v-if="!isMobile">
-    <Header></Header>
 
-    <!-- 模式切换控件 -->
-    <div class="mode-switch">
-      <el-radio-group v-model="mode">
-        <el-radio-button label="simple">简易模式</el-radio-button>
-        <el-radio-button label="advanced">复杂模式</el-radio-button>
-      </el-radio-group>
-    </div>
+  <div
+    class="fixed z-10 w-full h-12 leading-6 text-black bg-white border-t-0 border-b border-solid border-x-0 border-slate-200 bg-opacity-[0.6]"
+    style="backdrop-filter: saturate(50%) contrast(2) blur(5px); border-width: 0px">
+    <header
+      class="flex justify-between items-center px-2 pb-0 mt-1 w-full leading-6 text-black sm:px-4">
+      <div
+        class="max-w-[1920px] w-full mx-auto h-16 md:h-12 flex items-center px-[180px] 2xl:px-8 sm:px-3 xl:justify-between">
+        <div
+          class="w-fit flex items-center my-0 mr-0 ml-3 text-2xl font-extralight tracking-tight leading-8 text-black cursor-pointer font-medium">
+          <img src="/favicon.ico" alt="Logo" class="w-6 mr-2" />
+          <router-link class="" to="/" title="Bulk Rename Utility">{{
+            t("bulk-rename-utility")
+          }}</router-link>
+        </div>
 
-    <!-- 简易模式：对话界面组件 -->
-    <DialogueInterface v-if="mode === 'simple'"></DialogueInterface>
-
-    <!-- 复杂模式：原有的操作界面 -->
-    <div class="body" v-else>
-      <HandlerMenu class="menu"></HandlerMenu>
-      <Operations class="operation"></Operations>
-    </div>
-
-    <!-- 底部内容 -->
-    <Footer class="footer"></Footer>
+        <div class="flex items-center gap-x-6">
+          <router-link
+            class="custom-link block w-full h-full py-5"
+            title="Bulk Rename Utility"
+            to="/"
+            >HOME</router-link
+          >
+          <router-link
+            class="custom-link block w-full h-full py-5"
+            title="Bulk Rename Utility BLOG"
+            to="/blog"
+            >BLOG</router-link
+          >
+        </div>
+        <LanguageSwitcher />
+      </div>
+    </header>
   </div>
+  <router-view />
+  <Footer></Footer>
 
   <!-- 如果是移动设备，则渲染以下内容 -->
   <div class="app-mobile" v-if="isMobile">
     <!-- 工具Logo和标题 -->
     <img class="logo" src="@/assets/icon256.ico" alt="logo" width="128" height="128" />
-    <el-text class="text">文件批量重命名工具</el-text>
+    <el-text class="text">Bulk Rename Utility: Free Online File Renaming Tool with AI</el-text>
     <el-text class="text"
-      >此工具不支持移动端，请在电脑上使用最新版本的 Chrome/Edge 浏览器打开</el-text
+      >This tool is not supported on mobile, please open it on your computer with the latest version
+      of Chrome/Edge browser.</el-text
     >
-
-    <!-- Github图标，点击可打开Github链接 -->
-    <img class="github" src="@/assets/github.svg" alt="github" width="32" @click="onGithubClick" />
   </div>
 </template>
 
@@ -104,9 +112,26 @@ const onGithubClick = () => {
 }
 
 .body {
-  display: flex;
   margin-right: 8px;
   padding-bottom: 20px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.mode-switch {
+  padding-top: 20px;
+  padding-bottom: 20px;
+  padding-left: 20px;
+  padding-right: 20px;
+  justify-content: center;
+}
+
+.header1 {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: env(safe-area-inset-bottom);
+  height: 20px;
 }
 
 .footer {
@@ -134,10 +159,6 @@ const onGithubClick = () => {
   justify-content: center;
   margin: 12px;
 
-  .logo {
-    margin: -64px 0 64px 0;
-  }
-
   .text {
     margin: 8px 0;
     text-align: center;
@@ -147,5 +168,14 @@ const onGithubClick = () => {
   .github {
     margin-top: 64px;
   }
+}
+
+.custom-link {
+  color: rgb(196, 196, 196); /* 默认颜色 */
+}
+
+.router-link-active {
+  color: #000000; /* 文字颜色 */
+  font: medium; /* 文字颜色 */
 }
 </style>
