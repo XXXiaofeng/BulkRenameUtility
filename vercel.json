@@ -5,6 +5,9 @@
   "functions": {
     "api/prerender.ts": {
       "maxDuration": 30
+    },
+    "api/ai.ts": {
+      "maxDuration": 60
     }
   },
   "rewrites": [
@@ -13,7 +16,7 @@
       "destination": "/api/prerender"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ],

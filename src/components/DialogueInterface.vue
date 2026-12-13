@@ -195,10 +195,16 @@ const submitToGemini = async () => {
       await callGeminiAPI(combinedInput, interruptController.signal)
       success = true
     } catch (error) {
-      const match = error.message.match(/alt=sse: (.*)$/)
-      const apiErrorReason = match ? match[1] : "Error processing Gemini API response"
+      if (error?.name === 'AbortError' || shouldStop) {
+        console.log("Request aborted by user")
+        break
+      }
+      const message = typeof error?.message === 'string' ? error.message : ''
+      const match = message.match(/alt=sse: (.*)$/)
+      const apiErrorReason = match ? match[1] : (message || "Error processing AI response")
       ElMessage.error(apiErrorReason)
       console.error(error)
+      break
     }
     await new Promise((resolve) => setTimeout(resolve, 2000))
   }

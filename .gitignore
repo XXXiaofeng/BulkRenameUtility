@@ -11,8 +11,16 @@ node_modules
 dist
 dist-ssr
 *.local
+
+# Environment files (never commit real secrets)
 .env
-.env*
+.env.local
+.env.*.local
+.env.*
+!.env.example
+
+# Vercel local project settings
+.vercel
 
 # Editor directories and files
 .vscode/*
