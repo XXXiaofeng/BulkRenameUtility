@@ -12,7 +12,7 @@
         </section>
 
         <section class="p-6 bg-green-50 rounded-xl border border-green-100">
-          <h3 class="text-xl font-bold text-green-800 mb-3">🔐 100% Client-Side Processing</h3>
+          <h2 class="text-xl font-bold text-green-800 mb-3">🔐 100% Client-Side Processing</h2>
           <p class="text-gray-700 mb-4">
             <strong>Your files never leave your computer.</strong> All processing happens directly in your browser using modern web technologies.
           </p>
@@ -80,13 +80,13 @@
         <section>
           <h2 class="text-2xl font-bold text-gray-800 mb-4">Contact</h2>
           <p class="text-gray-600">
-            If you have any questions about our privacy practices, please contact us at 
-            <a href="/contact" class="text-blue-600 hover:underline">our contact page</a>.
+            If you have any questions about our privacy practices, please contact us at
+            <router-link to="/contact" class="text-blue-600 hover:underline">our contact page</router-link>.
           </p>
         </section>
 
         <p class="text-sm text-gray-400 text-center pt-4 border-t border-gray-100">
-          Last updated: December 2024
+          Last updated: December 2026
         </p>
       </div>
     </div>
@@ -95,20 +95,9 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { applyRouteSeo } from '@/seo/head'
 
 onMounted(() => {
-  document.title = 'Privacy Policy - Bulk Rename Utility'
-  
-  const metaDescription = document.querySelector('meta[name="description"]')
-  if (metaDescription) {
-    metaDescription.setAttribute('content', 
-      'Privacy Policy for Bulk Rename Utility. Your files never leave your computer - 100% client-side processing, no uploads, complete privacy.'
-    )
-  }
-  
-  const canonical = document.querySelector('link[rel="canonical"]')
-  if (canonical) {
-    canonical.setAttribute('href', 'https://bulk-rename-utility.com/privacy')
-  }
+  applyRouteSeo('/privacy')
 })
 </script>

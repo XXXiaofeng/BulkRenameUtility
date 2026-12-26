@@ -103,6 +103,9 @@
 
     <!-- Feature Cards -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">
+        More Local Browser File Tools
+      </h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100 hover:shadow-lg transition-shadow">
           <div class="text-4xl mb-4">📂</div>
@@ -120,8 +123,13 @@
         
         <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100 hover:shadow-lg transition-shadow">
           <div class="text-4xl mb-4">⚡</div>
-          <h3 class="text-xl font-bold mb-2">Fast & Secure</h3>
-          <p class="text-gray-600 mb-4">All processing happens locally in your browser. No files are ever uploaded to our servers.</p>
+          <h3 class="text-xl font-bold mb-2">Fast &amp; Private Guides</h3>
+          <p class="text-gray-600 mb-4">All processing happens locally in your browser. Explore naming conventions, photo workflows, and upcoming tools.</p>
+          <div class="flex flex-wrap gap-3 text-sm">
+            <router-link to="/blog" class="text-blue-600 font-medium hover:underline">Read Blog &rarr;</router-link>
+            <router-link to="/duplicate-finder" class="text-blue-600 font-medium hover:underline">Duplicate Finder</router-link>
+            <router-link to="/file-cleaner" class="text-blue-600 font-medium hover:underline">File Cleaner</router-link>
+          </div>
         </div>
       </div>
     </div>
@@ -250,20 +258,28 @@
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="bg-white p-5 rounded-lg shadow-sm">
-            <h3 class="font-bold text-gray-800 mb-2">How to Use Bulk Rename Utility?</h3>
-            <p class="text-sm text-gray-600">Select files, choose AI or Rule mode, and execute. No upload needed.</p>
+            <h3 class="font-bold text-gray-800 mb-2">How to use Bulk Rename Utility online?</h3>
+            <p class="text-sm text-gray-600">Import your files or folder, choose either AI Mode for natural language instructions or Rule Mode for exact operations (prefix, suffix, replace, regex, numbering), preview the new names, and click Execute. No files are ever uploaded.</p>
           </div>
           <div class="bg-white p-5 rounded-lg shadow-sm">
-            <h3 class="font-bold text-gray-800 mb-2">Is it free?</h3>
-            <p class="text-sm text-gray-600">Yes, it's a free online tool with daily limits (2 times/day, 50 files/time), requiring no downloads or installations.</p>
+            <h3 class="font-bold text-gray-800 mb-2">Is Bulk Rename Utility free to use?</h3>
+            <p class="text-sm text-gray-600">Yes. Rule-based batch renaming runs completely free in your browser, and AI renaming includes a free daily plan (2 AI runs per day, up to 50 files per run) with no installation required.</p>
           </div>
           <div class="bg-white p-5 rounded-lg shadow-sm">
-            <h3 class="font-bold text-gray-800 mb-2">Which browsers are supported?</h3>
-            <p class="text-sm text-gray-600">Optimized for Chrome and Edge due to File System Access API.</p>
+            <h3 class="font-bold text-gray-800 mb-2">Which browsers and operating systems are supported?</h3>
+            <p class="text-sm text-gray-600">Bulk Rename Utility works on Windows, macOS, and Linux in modern desktop Chrome and Microsoft Edge browsers that support the File System Access API.</p>
           </div>
           <div class="bg-white p-5 rounded-lg shadow-sm">
-            <h3 class="font-bold text-gray-800 mb-2">Is my data safe?</h3>
-            <p class="text-sm text-gray-600">Yes, all operations happen locally. No files are uploaded to any server.</p>
+            <h3 class="font-bold text-gray-800 mb-2">Is my file data safe and private?</h3>
+            <p class="text-sm text-gray-600">Yes. All file renaming executes 100% locally on your device. File contents are never uploaded or stored on any server; in AI Mode only file names are sent to generate rename mappings.</p>
+          </div>
+          <div class="bg-white p-5 rounded-lg shadow-sm">
+            <h3 class="font-bold text-gray-800 mb-2">Can I use regular expressions, prefixes, and sequential numbering?</h3>
+            <p class="text-sm text-gray-600">Yes. Switch to Rule Mode to chain multiple rules in any order, including insert prefix or suffix, find and replace, zero-padded sequential numbers, regular expressions, and custom JavaScript.</p>
+          </div>
+          <div class="bg-white p-5 rounded-lg shadow-sm">
+            <h3 class="font-bold text-gray-800 mb-2">What file types can I batch rename?</h3>
+            <p class="text-sm text-gray-600">You can batch rename any file format—including JPG, PNG, HEIC, RAW photos, PDF documents, MP4 videos, audio tracks, and source code—while preserving or customizing file extensions.</p>
           </div>
         </div>
       </section>
@@ -275,6 +291,7 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import BuyMeCoffee from '@/components/BuyMeCoffee.vue'
+import { applyRouteSeo } from '@/seo/head'
 
 const mode = ref('simple')
 const dialogueRef = ref<any>(null)
@@ -298,19 +315,7 @@ function applyTemplate(templateType: string) {
 }
 
 onMounted(() => {
-  document.title = 'AI Bulk Rename Utility: Smart File Renaming Tool | Free Plan Available'
-  
-  const metaDescription = document.querySelector('meta[name="description"]')
-  if (metaDescription) {
-    metaDescription.setAttribute('content',
-      'AI Bulk Rename Utility (Freemium) - Intelligent file renaming tool with AI and rule-based modes. 100% private, runs locally in your browser. No uploads, no installation.'
-    )
-  }
-  
-  const canonical = document.querySelector('link[rel="canonical"]')
-  if (canonical) {
-    canonical.setAttribute('href', 'https://bulk-rename-utility.com/')
-  }
+  applyRouteSeo('/')
 })
 </script>
 

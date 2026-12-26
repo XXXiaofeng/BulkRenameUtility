@@ -3,7 +3,7 @@
     <div class="bmc-content">
       <div class="bmc-icon">☕</div>
       <div class="bmc-text">
-        <h4 v-if="variant === 'banner'" class="bmc-title">{{ title }}</h4>
+        <p v-if="variant === 'banner'" class="bmc-title">{{ title }}</p>
         <p class="bmc-description">{{ description }}</p>
         <p v-if="showEmail" class="bmc-email-hint">
         </p>

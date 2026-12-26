@@ -27,7 +27,7 @@
                 <span class="text-xl">🐙</span>
                 <div>
                   <p class="font-medium text-gray-700">GitHub Issues</p>
-                  <a href="https://github.com/XXXiaofeng/BulkRenameUtility/issues" target="_blank" class="text-blue-600 hover:underline">
+                  <a href="https://github.com/XXXiaofeng/BulkRenameUtility/issues" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">
                     Report bugs or request features
                   </a>
                 </div>
@@ -36,7 +36,7 @@
                 <span class="text-xl">⭐</span>
                 <div>
                   <p class="font-medium text-gray-700">Star on GitHub</p>
-                  <a href="https://github.com/XXXiaofeng/BulkRenameUtility" target="_blank" class="text-blue-600 hover:underline">
+                  <a href="https://github.com/XXXiaofeng/BulkRenameUtility" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">
                     Support us with a star!
                   </a>
                 </div>
@@ -84,20 +84,9 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { applyRouteSeo } from '@/seo/head'
 
 onMounted(() => {
-  document.title = 'Contact Us - Bulk Rename Utility'
-  
-  const metaDescription = document.querySelector('meta[name="description"]')
-  if (metaDescription) {
-    metaDescription.setAttribute('content', 
-      'Contact the Bulk Rename Utility team. Report bugs, request features, or get help with our file renaming and organization tools.'
-    )
-  }
-  
-  const canonical = document.querySelector('link[rel="canonical"]')
-  if (canonical) {
-    canonical.setAttribute('href', 'https://bulk-rename-utility.com/contact')
-  }
+  applyRouteSeo('/contact')
 })
 </script>

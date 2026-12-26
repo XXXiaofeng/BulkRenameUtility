@@ -154,19 +154,19 @@
         
         <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div class="p-5 bg-white rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-            <h4 class="font-bold text-gray-800 mb-2">📸 Photo Libraries</h4>
+            <h3 class="font-bold text-gray-800 mb-2">📸 Photo Libraries</h3>
             <p class="text-sm text-gray-600">Organize thousands of photos by date, event, or subject automatically.</p>
           </div>
           <div class="p-5 bg-white rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-            <h4 class="font-bold text-gray-800 mb-2">📄 Document Archives</h4>
+            <h3 class="font-bold text-gray-800 mb-2">📄 Document Archives</h3>
             <p class="text-sm text-gray-600">Sort business documents, invoices, and reports into logical folders.</p>
           </div>
           <div class="p-5 bg-white rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-            <h4 class="font-bold text-gray-800 mb-2">🎵 Music Collections</h4>
+            <h3 class="font-bold text-gray-800 mb-2">🎵 Music Collections</h3>
             <p class="text-sm text-gray-600">Categorize music files by genre, artist, or album structure.</p>
           </div>
           <div class="p-5 bg-white rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-            <h4 class="font-bold text-gray-800 mb-2">💻 Project Files</h4>
+            <h3 class="font-bold text-gray-800 mb-2">💻 Project Files</h3>
             <p class="text-sm text-gray-600">Organize development or design project assets efficiently.</p>
           </div>
         </div>
@@ -194,10 +194,18 @@
             <p class="text-gray-600">Our scalable AI architecture handles thousands of files efficiently by processing them in batches. There's no practical limit for typical use cases.</p>
           </div>
           <div class="bg-white p-6 rounded-lg shadow-sm">
-            <h3 class="font-bold text-lg text-gray-800 mb-2">Is it really free?</h3>
+            <h3 class="font-bold text-lg text-gray-800 mb-2">Is AI File Organizer free?</h3>
             <p class="text-gray-600">Yes! It is free to use with daily limits. You can use the tool 2 times per day, processing up to 50 files each time.</p>
             <!-- BMC Card -->
             <BuyMeCoffee class="mt-8" title="Unlock Pro Limits" />
+          </div>
+        </div>
+        <div class="mt-8 p-6 bg-white rounded-xl border border-gray-100 flex flex-wrap items-center justify-between gap-4">
+          <p class="text-gray-700 font-medium">Explore related guides and tools:</p>
+          <div class="flex flex-wrap gap-4 text-sm font-medium">
+            <router-link to="/blog/ai-file-organization-tips" class="text-blue-600 hover:underline">AI File Organization Tips &rarr;</router-link>
+            <router-link to="/" class="text-blue-600 hover:underline">Bulk Rename Utility &rarr;</router-link>
+            <router-link to="/photo-renamer" class="text-blue-600 hover:underline">Photo Renamer &rarr;</router-link>
           </div>
         </div>
       </div>
@@ -209,22 +217,10 @@
 import FileOrganizer from '@/components/FileOrganizer.vue'
 import { onMounted } from 'vue'
 import BuyMeCoffee from '@/components/BuyMeCoffee.vue'
+import { applyRouteSeo } from '@/seo/head'
 
 onMounted(() => {
-  // Update meta tags for this specific page
-  document.title = 'AI File Organizer: Intelligently Sort Your Files | Bulk Rename Utility'
-  
-  const metaDescription = document.querySelector('meta[name="description"]')
-  if (metaDescription) {
-    metaDescription.setAttribute('content', 
-      'Free AI File Organizer - Automatically sort messes of files into folders using natural language. "File images into Photos folder, docs into Documents". 100% private.'
-    )
-  }
-  
-  const canonical = document.querySelector('link[rel="canonical"]')
-  if (canonical) {
-    canonical.setAttribute('href', 'https://bulk-rename-utility.com/file-organizer')
-  }
+  applyRouteSeo('/file-organizer')
 })
 </script>
 

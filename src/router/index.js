@@ -1,9 +1,8 @@
 import { createRouter, createWebHistory } from "vue-router"
 import Home from "@/views/Home.vue"
-import App from "@/App.vue"
+import { applyRouteSeo } from "@/seo/head"
 
 // Lazy load pages for better performance
-// BatchRename logic moved to Home.vue
 const PhotoRenamerPage = () => import("@/views/PhotoRenamerPage.vue")
 const FileOrganizerPage = () => import("@/views/FileOrganizerPage.vue")
 const DuplicateFinderPage = () => import("@/views/DuplicateFinderPage.vue")
@@ -16,6 +15,10 @@ const router = createRouter({
       path: "/",
       name: "Home",
       component: Home
+    },
+    {
+      path: "/batch-rename",
+      redirect: "/"
     },
     {
       path: "/photo-renamer",
@@ -61,12 +64,20 @@ const router = createRouter({
       path: "/contact",
       name: "Contact",
       component: () => import("@/views/ContactPage.vue")
+    },
+    {
+      path: "/:pathMatch(.*)*",
+      name: "NotFound",
+      component: () => import("@/views/NotFoundPage.vue")
     }
   ],
   scrollBehavior() {
-    // Always scroll to top when navigating
     return { top: 0 }
   }
+})
+
+router.afterEach((to) => {
+  applyRouteSeo(to.path)
 })
 
 export default router

@@ -252,7 +252,15 @@
           </div>
           <div class="bg-white p-6 rounded-lg shadow-sm">
             <h3 class="font-bold text-lg text-gray-800 mb-2">Is there a limit on how many photos I can rename?</h3>
-            <p class="text-gray-600">There's no artificial limit. The tool efficiently handles thousands of files. Processing speed depends on your device's performance.</p>
+            <p class="text-gray-600">Rule Mode handles thousands of local photos with no artificial limit. AI Mode includes a free daily plan with 2 runs per day and up to 50 photos per run.</p>
+          </div>
+        </div>
+        <div class="mt-8 p-6 bg-white rounded-xl border border-gray-100 flex flex-wrap items-center justify-between gap-4">
+          <p class="text-gray-700 font-medium">Explore related tools and photo workflows:</p>
+          <div class="flex flex-wrap gap-4 text-sm font-medium">
+            <router-link to="/blog/photo-renaming-best-practices" class="text-blue-600 hover:underline">Photo Naming Best Practices &rarr;</router-link>
+            <router-link to="/" class="text-blue-600 hover:underline">Bulk Rename Utility &rarr;</router-link>
+            <router-link to="/file-organizer" class="text-blue-600 hover:underline">AI File Organizer &rarr;</router-link>
           </div>
         </div>
         <!-- BMC Card -->
@@ -267,6 +275,7 @@ import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import DialogueInterface from '@/components/DialogueInterface.vue'
 import BuyMeCoffee from '@/components/BuyMeCoffee.vue'
+import { applyRouteSeo } from '@/seo/head'
 
 const mode = ref('simple')
 const dialogueRef = ref<any>(null)
@@ -289,19 +298,7 @@ function applyPhotoTemplate(templateType: string) {
 }
 
 onMounted(() => {
-  document.title = 'Photo Renamer - Batch Rename Photos | Bulk Rename Utility'
-  
-  const metaDescription = document.querySelector('meta[name="description"]')
-  if (metaDescription) {
-    metaDescription.setAttribute('content',
-      'AI Photo Renamer (Free Plan)- Batch rename photos with date prefixes, event names, or sequential numbers. AI-powered naming suggestions. 100% private, no uploads required.'
-    )
-  }
-  
-  const canonical = document.querySelector('link[rel="canonical"]')
-  if (canonical) {
-    canonical.setAttribute('href', 'https://bulk-rename-utility.com/photo-renamer')
-  }
+  applyRouteSeo('/photo-renamer')
 })
 </script>
 

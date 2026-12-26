@@ -179,7 +179,7 @@
         <div class="absolute inset-0 flex items-center justify-center z-10">
             <div class="bg-white bg-opacity-90 p-6 rounded-xl shadow-lg border border-gray-200 text-center">
                 <div class="text-4xl mb-2">👀</div>
-                <h3 class="font-bold text-lg text-gray-800">Preview Area</h3>
+                <p class="font-bold text-lg text-gray-800">Preview Area</p>
                 <p class="text-gray-600">Import files and run AI to see results here</p>
             </div>
         </div>
@@ -189,21 +189,21 @@
         </div>
         <div class="grid grid-cols-3 gap-4 p-4 border rounded bg-gray-50 h-64 overflow-hidden blur-sm">
             <div class="bg-white p-4 rounded shadow border">
-                <h4 class="font-bold text-blue-600 mb-2">Images</h4>
+                <p class="font-bold text-blue-600 mb-2">Images</p>
                 <div class="space-y-2">
                     <div class="p-2 bg-gray-50 rounded text-sm">photo1.jpg</div>
                     <div class="p-2 bg-gray-50 rounded text-sm">vacation.png</div>
                 </div>
             </div>
             <div class="bg-white p-4 rounded shadow border">
-                <h4 class="font-bold text-blue-600 mb-2">Documents</h4>
+                <p class="font-bold text-blue-600 mb-2">Documents</p>
                 <div class="space-y-2">
                     <div class="p-2 bg-gray-50 rounded text-sm">resume.pdf</div>
                     <div class="p-2 bg-gray-50 rounded text-sm">notes.txt</div>
                 </div>
             </div>
              <div class="bg-white p-4 rounded shadow border">
-                <h4 class="font-bold text-blue-600 mb-2">Others</h4>
+                <p class="font-bold text-blue-600 mb-2">Others</p>
                 <div class="space-y-2">
                     <div class="p-2 bg-gray-50 rounded text-sm">archive.zip</div>
                 </div>
@@ -262,6 +262,7 @@
               <a 
                 href="https://buymeacoffee.com/xiaofeng001" 
                 target="_blank"
+                rel="noopener noreferrer"
                 class="px-4 py-2 bg-yellow-400 text-black rounded font-semibold text-sm hover:bg-yellow-500 whitespace-nowrap shadow-sm"
               >Buy me a Coffee</a>
             </div>

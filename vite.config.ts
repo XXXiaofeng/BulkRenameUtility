@@ -27,6 +27,19 @@ export default defineConfig({
       "@": pathSrc
     }
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-vue": ["vue", "vue-router", "pinia", "vue-i18n"],
+          "vendor-element": ["element-plus", "@element-plus/icons-vue"],
+          "vendor-vxe": ["vxe-table", "xe-utils"],
+          "vendor-codemirror": ["@codemirror/lang-javascript", "vue-codemirror", "thememirror"],
+          "vendor-supabase": ["@supabase/supabase-js"]
+        }
+      }
+    }
+  },
   plugins: [
     vue(),
     handlerPluginDetector(),

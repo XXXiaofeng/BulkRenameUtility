@@ -1,6 +1,14 @@
 <template>
   <div class="blog-post-page min-h-screen">
     <article v-if="post" class="max-w-4xl mx-auto px-4 py-12">
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="text-sm text-gray-500 mb-6 flex items-center justify-center gap-2">
+        <router-link to="/" class="hover:text-blue-600">Home</router-link>
+        <span>/</span>
+        <router-link to="/blog" class="hover:text-blue-600">Blog</router-link>
+        <span>/</span>
+        <span class="text-gray-800 truncate max-w-xs">{{ post.title }}</span>
+      </nav>
       <!-- Header -->
       <header class="mb-12 text-center">
         <div class="text-sm text-blue-600 font-medium uppercase tracking-wide mb-3">{{ post.category }}</div>
@@ -12,11 +20,25 @@
       <!-- Content -->
       <div class="prose prose-lg max-w-none" v-html="post.content"></div>
 
-      <!-- Back to Blog -->
-      <div class="mt-16 pt-8 border-t border-gray-200 text-center">
-        <router-link to="/blog" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium">
-          ← Back to Blog
-        </router-link>
+      <!-- Related Articles & Back to Blog -->
+      <div class="mt-16 pt-8 border-t border-gray-200">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">Continue Reading</h2>
+        <div class="grid md:grid-cols-2 gap-4 mb-8">
+          <router-link
+            v-for="item in relatedPosts"
+            :key="item.slug"
+            :to="`/blog/${item.slug}`"
+            class="p-4 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50/40 transition-colors"
+          >
+            <p class="text-xs font-medium text-blue-600 uppercase mb-1">{{ item.category }}</p>
+            <p class="font-bold text-gray-900">{{ item.title }}</p>
+          </router-link>
+        </div>
+        <div class="text-center">
+          <router-link to="/blog" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium">
+            ← Back to All Articles
+          </router-link>
+        </div>
       </div>
     </article>
 
@@ -29,8 +51,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { applyRouteSeo } from '@/seo/head'
 
 const route = useRoute()
 const post = ref<any>(null)
@@ -186,23 +209,17 @@ const blogContent: Record<string, any> = {
   }
 }
 
+const relatedPosts = computed(() => {
+  const currentSlug = route.params.slug as string
+  return Object.entries(blogContent)
+    .filter(([slug]) => slug !== currentSlug)
+    .map(([slug, data]) => ({ slug, title: data.title, category: data.category }))
+})
+
 function loadPost() {
   const slug = route.params.slug as string
   post.value = blogContent[slug] || null
-  
-  if (post.value) {
-    document.title = `${post.value.title} - Bulk Rename Utility`
-    
-    const metaDescription = document.querySelector('meta[name="description"]')
-    if (metaDescription) {
-      metaDescription.setAttribute('content', post.value.excerpt)
-    }
-    
-    const canonical = document.querySelector('link[rel="canonical"]')
-    if (canonical) {
-      canonical.setAttribute('href', `https://bulk-rename-utility.com/blog/${slug}`)
-    }
-  }
+  applyRouteSeo(post.value ? `/blog/${slug}` : '/404')
 }
 
 onMounted(loadPost)
