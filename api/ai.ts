@@ -1,5 +1,8 @@
-const DEFAULT_BASE_URL = "https://api.302.ai/v1"
-const DEFAULT_MODEL = "gemini-2.0-flash"
+const DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
+const DEFAULT_MODEL = "openai/gpt-oss-120b"
+const DEFAULT_FALLBACK_BASE_URL = "https://api.deepseek.com"
+const DEFAULT_FALLBACK_MODEL = "deepseek-flash"
+const DEFAULT_PRIMARY_TIMEOUT_MS = 15_000
 
 const MAX_BODY_BYTES = 128 * 1024 // 128 KB
 const MAX_PROMPT_LENGTH = 2000
@@ -493,6 +496,79 @@ Rules:
   }
 }
 
+interface UpstreamChannel {
+  role: "primary" | "fallback"
+  apiKey: string
+  baseURL: string
+  model: string
+}
+
+function getHostLabel(baseURL: string): string {
+  try {
+    return new URL(baseURL).hostname.toLowerCase()
+  } catch {
+    return "invalid-host"
+  }
+}
+
+function resolveUpstreamChannels(): UpstreamChannel[] {
+  const channels: UpstreamChannel[] = []
+
+  const primaryKey = (process.env.AI_API_KEY || process.env.API_KEY || "").trim()
+  if (primaryKey) {
+    channels.push({
+      role: "primary",
+      apiKey: primaryKey,
+      baseURL: (process.env.AI_API_BASE_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, ""),
+      model: (process.env.AI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL,
+    })
+  }
+
+  const fallbackKey = (process.env.AI_FALLBACK_API_KEY || "").trim()
+  if (fallbackKey) {
+    channels.push({
+      role: "fallback",
+      apiKey: fallbackKey,
+      baseURL: (process.env.AI_FALLBACK_BASE_URL || DEFAULT_FALLBACK_BASE_URL)
+        .trim()
+        .replace(/\/+$/, ""),
+      model:
+        (process.env.AI_FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL).trim() || DEFAULT_FALLBACK_MODEL,
+    })
+  }
+
+  return channels
+}
+
+function shouldDisableThinking(baseURL: string, model: string): boolean {
+  const flag = (process.env.AI_DISABLE_THINKING || "").trim().toLowerCase()
+  if (flag === "false" || flag === "0") return false
+  const host = getHostLabel(baseURL)
+  if (host === "api.groq.com" || host.endsWith(".groq.com")) return false
+  return (
+    host === "api.deepseek.com" ||
+    host.endsWith(".deepseek.com") ||
+    host === "open.bigmodel.cn" ||
+    host.endsWith(".bigmodel.cn") ||
+    /^(deepseek|glm)/i.test(model)
+  )
+}
+
+function sanitizeErrorPreview(raw: string, channels: UpstreamChannel[]): string {
+  let sanitized = raw.slice(0, 300)
+  for (const ch of channels) {
+    if (ch.apiKey) sanitized = sanitized.replaceAll(ch.apiKey, "[REDACTED]")
+  }
+  return sanitized.replace(
+    /\b(sk-[A-Za-z0-9_-]{8,}|gsk_[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{16,})\b/g,
+    "[REDACTED]"
+  )
+}
+
+function isRetryableStatus(status: number): boolean {
+  return status === 429 || status === 404 || status >= 500
+}
+
 export async function OPTIONS(request: Request): Promise<Response> {
   const { allowed, corsOrigin } = validateOrigin(request)
   if (!allowed) {
@@ -557,9 +633,11 @@ export async function POST(request: Request): Promise<Response> {
     return jsonResponse({ error: built.error }, 400, corsOrigin)
   }
 
-  const apiKey = (process.env.AI_API_KEY || process.env.API_KEY || "").trim()
-  if (!apiKey) {
-    console.error("[AI Proxy] Missing server AI_API_KEY / API_KEY environment variable")
+  const channels = resolveUpstreamChannels()
+  if (channels.length === 0) {
+    console.error(
+      "[AI Proxy] Missing server AI_API_KEY / API_KEY / AI_FALLBACK_API_KEY environment variable"
+    )
     return jsonResponse(
       { error: "AI service is not configured on the server" },
       503,
@@ -567,90 +645,181 @@ export async function POST(request: Request): Promise<Response> {
     )
   }
 
-  const baseURL = (process.env.AI_API_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, "")
-  const model = (process.env.AI_MODEL || DEFAULT_MODEL).trim()
+  const primaryTimeoutMs = parsePositiveInt(
+    process.env.AI_PRIMARY_TIMEOUT_MS,
+    DEFAULT_PRIMARY_TIMEOUT_MS
+  )
 
-  try {
-    const upstreamResponse = await fetch(`${baseURL}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-        Accept: built.data.stream ? "text/event-stream" : "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "user", content: built.data.prompt }],
-        temperature: 0.7,
-        max_tokens: built.data.maxTokens,
-        stream: built.data.stream,
-      }),
-      signal: request.signal,
-    })
+  for (let i = 0; i < channels.length; i++) {
+    const channel = channels[i]
+    const hasFallback = i < channels.length - 1
+    const host = getHostLabel(channel.baseURL)
+    const startedAt = Date.now()
 
-    if (!upstreamResponse.ok) {
-      const rawErrorPreview = (await upstreamResponse.text()).slice(0, 300)
-      const sanitizedPreview = rawErrorPreview
-        .replaceAll(apiKey, "[REDACTED]")
-        .replace(/\b(sk-[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{16,})\b/g, "[REDACTED]")
-      console.error(
-        `[AI Proxy] Upstream error: status=${upstreamResponse.status} preview=${sanitizedPreview}`
-      )
+    if (request.signal.aborted) {
+      return new Response(null, { status: 499, headers: buildSecurityHeaders(corsOrigin) })
+    }
 
-      if (upstreamResponse.status === 429) {
-        return jsonResponse(
-          { error: "AI service is busy. Please try again later." },
-          429,
-          corsOrigin
-        )
+    const requestBody: Record<string, unknown> = {
+      model: channel.model,
+      messages: [{ role: "user", content: built.data.prompt }],
+      temperature: 0.7,
+      max_tokens: built.data.maxTokens,
+      stream: built.data.stream,
+    }
+    if (shouldDisableThinking(channel.baseURL, channel.model)) {
+      requestBody.thinking = { type: "disabled" }
+    }
+
+    const controller = hasFallback ? new AbortController() : null
+    let timedOut = false
+    let timeoutId: ReturnType<typeof setTimeout> | null = null
+    const onClientAbort = () => controller?.abort()
+
+    if (controller) {
+      request.signal.addEventListener("abort", onClientAbort, { once: true })
+      timeoutId = setTimeout(() => {
+        timedOut = true
+        controller.abort()
+      }, primaryTimeoutMs)
+    }
+
+    try {
+      const upstreamResponse = await fetch(`${channel.baseURL}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${channel.apiKey}`,
+          Accept: built.data.stream ? "text/event-stream" : "application/json",
+        },
+        body: JSON.stringify(requestBody),
+        signal: controller ? controller.signal : request.signal,
+      })
+
+      if (timeoutId) {
+        clearTimeout(timeoutId)
+        timeoutId = null
       }
-      if (upstreamResponse.status === 401 || upstreamResponse.status === 403) {
+
+      const durationMs = Date.now() - startedAt
+
+      if (!upstreamResponse.ok) {
+        request.signal.removeEventListener("abort", onClientAbort)
+        const rawErrorPreview = await upstreamResponse.text()
+        const sanitizedPreview = sanitizeErrorPreview(rawErrorPreview, channels)
+
+        if (hasFallback && isRetryableStatus(upstreamResponse.status)) {
+          console.warn(
+            `[AI Proxy] Failover: role=${channel.role} host=${host} model=${channel.model} status=${upstreamResponse.status} durationMs=${durationMs} -> switching to fallback`
+          )
+          continue
+        }
+
+        console.error(
+          `[AI Proxy] Upstream error: role=${channel.role} host=${host} model=${channel.model} status=${upstreamResponse.status} durationMs=${durationMs} preview=${sanitizedPreview}`
+        )
+
+        if (upstreamResponse.status === 429) {
+          return jsonResponse(
+            { error: "AI service is busy. Please try again later." },
+            429,
+            corsOrigin
+          )
+        }
+        if (upstreamResponse.status === 401 || upstreamResponse.status === 403) {
+          return jsonResponse(
+            { error: "AI service authentication error on server." },
+            502,
+            corsOrigin
+          )
+        }
         return jsonResponse(
-          { error: "AI service authentication error on server." },
+          { error: "AI service request failed. Please try again later." },
           502,
           corsOrigin
         )
       }
+
+      if (!built.data.stream) {
+        const data = await upstreamResponse.text()
+        request.signal.removeEventListener("abort", onClientAbort)
+        console.info(
+          `[AI Proxy] Success: role=${channel.role} host=${host} model=${channel.model} status=200 durationMs=${durationMs}`
+        )
+        return new Response(data, {
+          status: 200,
+          headers: {
+            ...buildSecurityHeaders(corsOrigin),
+            "Content-Type": "application/json; charset=utf-8",
+          },
+        })
+      }
+
+      if (!upstreamResponse.body) {
+        request.signal.removeEventListener("abort", onClientAbort)
+        if (hasFallback) {
+          console.warn(
+            `[AI Proxy] Failover: role=${channel.role} host=${host} model=${channel.model} status=empty_stream durationMs=${durationMs} -> switching to fallback`
+          )
+          continue
+        }
+        return jsonResponse({ error: "Empty response stream from AI service" }, 502, corsOrigin)
+      }
+
+      console.info(
+        `[AI Proxy] Success: role=${channel.role} host=${host} model=${channel.model} status=200 durationMs=${durationMs}`
+      )
+      return new Response(upstreamResponse.body, {
+        status: 200,
+        headers: {
+          ...buildSecurityHeaders(corsOrigin),
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          "X-Accel-Buffering": "no",
+        },
+      })
+    } catch (error) {
+      if (timeoutId) {
+        clearTimeout(timeoutId)
+        timeoutId = null
+      }
+      request.signal.removeEventListener("abort", onClientAbort)
+      const durationMs = Date.now() - startedAt
+
+      if (request.signal.aborted && !timedOut) {
+        return new Response(null, { status: 499, headers: buildSecurityHeaders(corsOrigin) })
+      }
+
+      if (hasFallback) {
+        const reason = timedOut
+          ? `timeout_${primaryTimeoutMs}ms`
+          : error instanceof Error
+            ? error.name
+            : "network_error"
+        console.warn(
+          `[AI Proxy] Failover: role=${channel.role} host=${host} model=${channel.model} status=${reason} durationMs=${durationMs} -> switching to fallback`
+        )
+        continue
+      }
+
+      if (error instanceof Error && error.name === "AbortError") {
+        return new Response(null, { status: 499, headers: buildSecurityHeaders(corsOrigin) })
+      }
+
+      console.error(
+        `[AI Proxy] Request failed: role=${channel.role} host=${host} model=${channel.model} durationMs=${durationMs} error=${sanitizeErrorPreview(error instanceof Error ? error.message : "Unknown", channels)}`
+      )
       return jsonResponse(
-        { error: "AI service request failed. Please try again later." },
+        { error: "Failed to reach AI service. Please try again later." },
         502,
         corsOrigin
       )
     }
-
-    if (!built.data.stream) {
-      const data = await upstreamResponse.text()
-      return new Response(data, {
-        status: 200,
-        headers: {
-          ...buildSecurityHeaders(corsOrigin),
-          "Content-Type": "application/json; charset=utf-8",
-        },
-      })
-    }
-
-    if (!upstreamResponse.body) {
-      return jsonResponse({ error: "Empty response stream from AI service" }, 502, corsOrigin)
-    }
-
-    return new Response(upstreamResponse.body, {
-      status: 200,
-      headers: {
-        ...buildSecurityHeaders(corsOrigin),
-        "Content-Type": "text/event-stream; charset=utf-8",
-        "Cache-Control": "no-cache, no-transform",
-        "X-Accel-Buffering": "no",
-      },
-    })
-  } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") {
-      return new Response(null, { status: 499, headers: buildSecurityHeaders(corsOrigin) })
-    }
-    console.error("[AI Proxy] Request failed:", error instanceof Error ? error.message : "Unknown")
-    return jsonResponse(
-      { error: "Failed to reach AI service. Please try again later." },
-      502,
-      corsOrigin
-    )
   }
+
+  return jsonResponse(
+    { error: "AI service request failed. Please try again later." },
+    502,
+    corsOrigin
+  )
 }
