@@ -31,6 +31,11 @@
       "statusCode": 301
     },
     {
+      "source": "/Alternatives",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
       "source": "/alternatives.html",
       "destination": "/",
       "statusCode": 301

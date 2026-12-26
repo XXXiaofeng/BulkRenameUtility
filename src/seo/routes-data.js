@@ -892,7 +892,7 @@ export const SEO_ROUTES = [
         <p class="text-lg text-gray-600 text-center mb-8">Have questions, bug reports, or feature ideas for Bulk Rename Utility? Reach out anytime—we actively improve our tools based on user feedback.</p>
         <h2 class="text-2xl font-bold text-gray-900 mb-3">Get in Touch</h2>
         <ul class="list-disc pl-6 space-y-2 text-gray-700 mb-6">
-          <li><strong>Email:</strong> <a href="mailto:contact@bulk-rename-utility.com">contact@bulk-rename-utility.com</a></li>
+          <li><strong>Email:</strong> <!--email_off--><a href="mailto:contact@bulk-rename-utility.com">contact@bulk-rename-utility.com</a><!--/email_off--></li>
           <li><strong>GitHub Issues:</strong> <a href="https://github.com/XXXiaofeng/BulkRenameUtility/issues" target="_blank" rel="noopener noreferrer">Report bugs or request features on GitHub</a></li>
           <li><strong>Open Source Repository:</strong> <a href="https://github.com/XXXiaofeng/BulkRenameUtility" target="_blank" rel="noopener noreferrer">BulkRenameUtility on GitHub</a></li>
         </ul>

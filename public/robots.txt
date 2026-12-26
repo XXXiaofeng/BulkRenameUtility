@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /cdn-cgi/
 
 Sitemap: https://bulk-rename-utility.com/sitemap.xml
